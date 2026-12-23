@@ -109,6 +109,27 @@ list_screensaver_images() {
 }
 
 
+# The window manager reports epdcMode "Y8" in light mode and "Y8INV" in dark mode.
+# It does not answer while KOReader is running, so the query is stopped after
+# two seconds and treated as light mode rather than delaying the screensaver.
+dark_mode_enabled() {
+    EPDC_MODE="$(
+        lipc-get-prop com.lab126.winmgr epdcMode 2>>"$LOG" &
+        QUERY_PID=$!
+
+        (sleep 2; kill "$QUERY_PID") >/dev/null 2>&1 &
+        TIMEOUT_PID=$!
+
+        wait "$QUERY_PID"
+        kill "$TIMEOUT_PID" 2>/dev/null
+    )"
+
+    log "Display mode: ${EPDC_MODE:-unknown}"
+
+    [ "$EPDC_MODE" = "Y8INV" ]
+}
+
+
 draw_screensaver() {
     IMAGES="$(list_screensaver_images)"
 
@@ -140,6 +161,12 @@ draw_screensaver() {
         STEP=1
     fi
 
+    if dark_mode_enabled; then
+        INVERT="--invert"
+    else
+        INVERT=""
+    fi
+
     NEXT=$(( (LAST + STEP) % COUNT ))
     ATTEMPTS=0
 
@@ -148,7 +175,8 @@ draw_screensaver() {
 
         log "Drawing: $IMG"
 
-        "$DRAW" "$IMG" >>"$LOG" 2>&1
+        # INVERT is unquoted so that it adds no argument when empty.
+        "$DRAW" $INVERT "$IMG" >>"$LOG" 2>&1
 
         RESULT=$?
 
