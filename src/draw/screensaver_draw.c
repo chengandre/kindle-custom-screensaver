@@ -9,7 +9,10 @@
  * across the wrong axis. Like KOReader, we leave the framebuffer rotation
  * alone (the Kindle UI owns it) and rotate the decoded pixels instead.
  *
- * Usage: screensaver_draw IMAGE
+ * In dark mode, the Kindle inverts everything on screen. --invert draws the
+ * image as a negative, so that the system's inversion restores its colors.
+ *
+ * Usage: screensaver_draw [--invert] IMAGE
  */
 
 #define STB_IMAGE_IMPLEMENTATION
@@ -20,6 +23,7 @@
 
 #include "fbink.h"
 
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -48,12 +52,14 @@ static unsigned char *rotate_clockwise(const unsigned char *src, int w, int h, i
 
 int main(int argc, char **argv)
 {
-    if (argc != 2) {
-        fprintf(stderr, "usage: screensaver_draw IMAGE\n");
+    const bool invert = argc == 3 && strcmp(argv[1], "--invert") == 0;
+
+    if (argc != 2 && !invert) {
+        fprintf(stderr, "usage: screensaver_draw [--invert] IMAGE\n");
         return EXIT_FAILURE;
     }
 
-    const char *path = argv[1];
+    const char *path = argv[argc - 1];
     int rv = EXIT_FAILURE;
     unsigned char *pixels = NULL;
 
@@ -62,6 +68,7 @@ int main(int argc, char **argv)
     config.is_flashing = true;
     config.scaled_width = -1;
     config.scaled_height = -1;
+    config.is_inverted = invert;
 
     int fbfd = fbink_open();
 

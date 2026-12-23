@@ -11,6 +11,7 @@ It keeps the **normal Kindle reading experience** while adding custom sleep-scre
 - Displays custom PNG and JPEG images when the Kindle goes to sleep
 - Supports multiple images and rotates between them
 - Scales images to fill the display
+- Keeps images in their normal colors when the Kindle is in dark mode
 - Works with the stock Kindle reading interface
 - Uses a single Scriptlet that can be launched like opening a book
 - Does not require KOReader
@@ -236,6 +237,7 @@ Example:
 - Images that fail to render are skipped. If all images fail, the daemon stops and attempts to restore stock screensavers.
 - Images are automatically scaled to fit the screen
 - Images are always shown in portrait, even if the Kindle was in landscape when it went to sleep
+- Images keep their normal colors in dark mode, so no separate dark versions are needed
 
 ---
 
@@ -312,7 +314,8 @@ sleep event
 screensaver_shield
    ↓
 screensaver_draw renders the image to framebuffer
-(rotated 90° if the framebuffer is in landscape)
+(rotated 90° if the framebuffer is in landscape,
+inverted if the Kindle is in dark mode)
    ↓
 Kindle enters sleep
 ```
